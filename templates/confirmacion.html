@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmación de Pago - Wompi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="confirmation-card">
+            {% if transaction %}
+                {% set status = transaction.status %}
+
+                {% if status == 'APPROVED' %}
+                    <!-- Pago Aprobado -->
+                    <div class="status-icon success">
+                        <div class="checkmark">✓</div>
+                    </div>
+
+                    <h1 class="success">¡Pago Exitoso!</h1>
+                    <p class="message">Tu pago ha sido procesado correctamente</p>
+
+                    <div class="transaction-details">
+                        <h2>Detalles de la Transacción</h2>
+
+                        <div class="detail-row">
+                            <span class="label">ID de Transacción:</span>
+                            <span class="value">{{ transaction.id }}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="label">Referencia:</span>
+                            <span class="value">{{ transaction.reference }}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="label">Producto:</span>
+                            <span class="value">{{ product_name }}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="label">Monto:</span>
+                            <span class="value amount-large">
+                                ${{ '{:,.0f}'.format(transaction.amount_in_cents / 100) }} COP
+                            </span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="label">Estado:</span>
+                            <span class="value status-approved">{{ status }}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="label">Método de Pago:</span>
+                            <span class="value">
+                                {{ transaction.payment_method_type or 'No disponible' }}
+                                {% if transaction.payment_method
+                                      and transaction.payment_method.extra
+                                      and transaction.payment_method.extra.last_four %}
+                                    •••• {{ transaction.payment_method.extra.last_four }}
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="label">Fecha:</span>
+                            <span class="value">
+                                {{ transaction.created_at if transaction.created_at else 'No disponible' }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button onclick="window.print()" class="btn-secondary">
+                            🖨️ Imprimir Recibo
+                        </button>
+                        <a href="/" class="btn-primary">
+                            🏠 Volver al Inicio
+                        </a>
+                    </div>
+
+                {% elif status == 'PENDING' %}
+                    <!-- Pago Pendiente -->
+                    <div class="status-icon pending">
+                        <div class="spinner"></div>
+                    </div>
+
+                    <h1 class="pending">Pago Pendiente</h1>
+                    <p class="message">Tu pago está siendo procesado</p>
+
+                    <div class="transaction-details">
+                        <div class="detail-row">
+                            <span class="label">Referencia:</span>
+                            <span class="value">{{ transaction.reference }}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="label">Estado:</span>
+                            <span class="value status-pending">{{ status }}</span>
+                        </div>
+                    </div>
+
+                    <p class="info-message">
+                        📧 Te enviaremos un email cuando se complete el pago
+                    </p>
+
+                    <div class="actions">
+                        <button onclick="location.reload()" class="btn-secondary">
+                            🔄 Actualizar Estado
+                        </button>
+                        <a href="/" class="btn-primary">
+                            🏠 Volver al Inicio
+                        </a>
+                    </div>
+
+                {% elif status == 'DECLINED' %}
+                    <!-- Pago Rechazado -->
+                    <div class="status-icon error">
+                        <div class="cross">✕</div>
+                    </div>
+
+                    <h1 class="error">Pago Rechazado</h1>
+                    <p class="message">Lo sentimos, tu pago no pudo ser procesado</p>
+
+                    <div class="transaction-details">
+                        <div class="detail-row">
+                            <span class="label">Referencia:</span>
+                            <span class="value">{{ transaction.reference }}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="label">Estado:</span>
+                            <span class="value status-declined">{{ status }}</span>
+                        </div>
+
+                        {% if transaction.status_message %}
+                        <div class="detail-row">
+                            <span class="label">Motivo:</span>
+                            <span class="value">{{ transaction.status_message }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <p class="info-message">
+                        💡 Verifica los datos de tu tarjeta e intenta nuevamente
+                    </p>
+
+                    <div class="actions">
+                        <a href="/" class="btn-primary">
+                            🔄 Intentar de Nuevo
+                        </a>
+                    </div>
+
+                {% else %}
+                    <!-- Estado Desconocido -->
+                    <div class="status-icon pending">⚠️</div>
+
+                    <h1>Estado: {{ status }}</h1>
+                    <p class="message">Tu transacción está en proceso</p>
+
+                    <div class="transaction-details">
+                        <div class="detail-row">
+                            <span class="label">Referencia:</span>
+                            <span class="value">{{ transaction.reference }}</span>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <a href="/" class="btn-primary">
+                            🏠 Volver al Inicio
+                        </a>
+                    </div>
+                {% endif %}
+
+            {% else %}
+                <!-- Sin Datos -->
+                <div class="status-icon error">❓</div>
+                <h1>No se encontró la transacción</h1>
+                <p class="message">No pudimos obtener los detalles del pago</p>
+                <div class="actions">
+                    <a href="/" class="btn-primary">
+                        🏠 Volver al Inicio
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if transaction and transaction.status == 'PENDING' %}
+    <script>
+        setTimeout(() => location.reload(), 5000);
+    </script>
+    {% endif %}
+</body>
+</html>

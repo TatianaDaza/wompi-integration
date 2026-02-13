@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - Wompi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="confirmation-card">
+            <div class="status-icon error">
+                <div class="cross">✕</div>
+            </div>
+            
+            <h1 class="error">Error al Procesar el Pago</h1>
+            <p class="message">Ocurrió un problema al crear tu transacción</p>
+            
+            <div class="error-details">
+                <p><strong>Detalles del error:</strong></p>
+                <div class="error-box">
+                    {{ error }}
+                </div>
+            </div>
+            
+            <p class="info-message">
+                💡 Por favor verifica tus datos e intenta nuevamente
+            </p>
+            
+            <div class="actions">
+                <a href="/" class="btn-primary">
+                    🔄 Intentar de Nuevo
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

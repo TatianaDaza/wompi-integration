@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pago Seguro - Wompi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="payment-card">
+            <div class="header">
+                <h1>💳 Pago Seguro</h1>
+                <p class="subtitle">Completa tus datos para continuar</p>
+            </div>
+
+            <form action="/crear-pago" method="POST" class="payment-form">
+                <!-- Información del Producto -->
+                <div class="section">
+                    <h2>📦 Producto/Servicio</h2>
+                    
+                    <div class="form-group">
+                        <label for="product_name">Nombre del Producto</label>
+                        <input type="text" id="product_name" name="product_name" 
+                               value="Plan Premium Mensual" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="amount">Monto (COP)</label>
+                        <input type="number" id="amount" name="amount" 
+                               value="50000" min="1000" required>
+                        <small class="help-text">Monto en pesos colombianos</small>
+                    </div>
+                </div>
+
+                <!-- Información del Cliente -->
+                <div class="section">
+                    <h2>👤 Tus Datos</h2>
+                    
+                    <div class="form-group">
+                        <label for="name">Nombre Completo</label>
+                        <input type="text" id="name" name="name" 
+                               placeholder="Juan Pérez" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" 
+                               placeholder="tu@email.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Teléfono</label>
+                        <input type="tel" id="phone" name="phone" 
+                               placeholder="3001234567" required>
+                    </div>
+                </div>
+
+                <!-- Resumen -->
+                <div class="summary">
+                    <div class="summary-row">
+                        <span>Total a Pagar:</span>
+                        <span class="amount" id="display-amount">$50,000 COP</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    🔒 Continuar al Pago
+                </button>
+
+                <p class="security-info">
+                    🛡️ Pago seguro procesado por Wompi
+                </p>
+            </form>
+        </div>
+
+        <!-- Tarjetas de Prueba -->
+        <div class="test-cards">
+            <h3>🧪 Datos de Prueba (Sandbox)</h3>
+            <div class="card-info">
+                <strong>VISA Aprobada:</strong> 4242 4242 4242 4242
+            </div>
+            <div class="card-info">
+                <strong>Mastercard Aprobada:</strong> 5555 5555 5555 4444
+            </div>
+            <div class="card-info">
+                <strong>CVC:</strong> 123 | <strong>Fecha:</strong> 12/25
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Actualizar visualización del monto
+        document.getElementById('amount').addEventListener('input', function(e) {
+            let amount = parseFloat(e.target.value) || 0;
+            let formatted = new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 0
+            }).format(amount);
+            document.getElementById('display-amount').textContent = formatted;
+        });
+
+        // Validación del formulario
+        document.querySelector('.payment-form').addEventListener('submit', function(e) {
+            const amount = parseFloat(document.getElementById('amount').value);
+            if (amount < 1000) {
+                e.preventDefault();
+                alert('El monto mínimo es $1,000 COP');
+                return false;
+            }
+            
+            // Mostrar loading
+            const btn = document.querySelector('.btn-primary');
+            btn.innerHTML = '⏳ Procesando...';
+            btn.disabled = true;
+        });
+    </script>
+</body>
+</html>
